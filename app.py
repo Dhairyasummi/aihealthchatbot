@@ -22,6 +22,8 @@ import json
 from dotenv import load_dotenv
 load_dotenv()
 
+import streamlit.components.v1 as components
+
 # ─── Page Config ──────────────────────────────────────────────────────────────
 st.set_page_config(
     page_title="AI Health Assistant",
@@ -551,12 +553,28 @@ with tab_chat:
             """, unsafe_allow_html=True)
 
             # TTS button for bot messages
-            if role == "assistant":
-                clean_for_tts = content.replace('"', '\\"').replace('\n', ' ')[:500]
-                st.markdown(
-                    f'<span class="tts-btn" onclick="speakText(\"{clean_for_tts}\")">🔊 Read aloud</span>',
-                    unsafe_allow_html=True
-                )
+            # TTS button for bot messages
+        if role == "assistant":
+            clean_for_tts = content.replace('\n', ' ')[:500]
+            tts_html = f"""
+            <button onclick="(function(){{
+                window.speechSynthesis.cancel();
+                var u = new SpeechSynthesisUtterance('{clean_for_tts}');
+                u.rate = 0.95;
+                window.speechSynthesis.speak(u);
+            }})()" style="
+                background: rgba(56,189,248,0.08);
+                border: 1px solid rgba(56,189,248,0.2);
+                border-radius: 8px;
+                padding: 4px 12px;
+                color: #7dd3fc;
+                cursor: pointer;
+                font-size: 13px;
+                margin-top: 4px;
+            ">🔊 Read aloud</button>
+            """
+            st.components.v1.html(tts_html, height=40)
+
         st.markdown('</div>', unsafe_allow_html=True)
         st.markdown("---")
 
